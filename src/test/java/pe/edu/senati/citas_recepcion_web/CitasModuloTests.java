@@ -1,0 +1,145 @@
+package pe.edu.senati.citas_recepcion_web;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.ActiveProfiles;
+
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("demo")
+class CitasModuloTests {
+
+	@Autowired
+	private TestRestTemplate rest;
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void flujoCompletoCitasEstadoYListeners() {
+		// /api/estado es pública y refleja InicioListener + SesionListener
+		ResponseEntity<Map> estadoInicial = rest.getForEntity("/api/estado", Map.class);
+		assertThat(estadoInicial.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(estadoInicial.getBody()).containsKeys("inicio", "sesionesActivas");
+
+		// Sin sesión debe devolver 401
+		ResponseEntity<Map> sinSesion = rest.getForEntity("/api/citas", Map.class);
+		assertThat(sinSesion.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
+
+		// Login como recepcionista
+		HttpHeaders headers = new HttpHeaders();
+		headers.setContentType(MediaType.APPLICATION_JSON);
+		ResponseEntity<Map> loginResp = rest.postForEntity(
+			"/api/auth/login",
+			new HttpEntity<>(Map.of("email", "rosa.medina@terapias.pe", "password", "Clave123"), headers),
+			Map.class);
+		assertThat(loginResp.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+		String setCookie = loginResp.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
+		assertThat(setCookie).contains("JSESSIONID");
+		String cookie = setCookie.split(";", 2)[0];
+
+		HttpHeaders authHeaders = new HttpHeaders();
+		authHeaders.setContentType(MediaType.APPLICATION_JSON);
+		authHeaders.add(HttpHeaders.COOKIE, cookie);
+
+		// Con sesión activa, /api/estado incrementa sesionesActivas
+		ResponseEntity<Map> estadoConSesion = rest.getForEntity("/api/estado", Map.class);
+		assertThat(((Number) estadoConSesion.getBody().get("sesionesActivas")).intValue()).isGreaterThanOrEqualTo(1);
+
+		// Consultas GET
+		ResponseEntity<List> listaHoy = rest.exchange(
+			"/api/citas", HttpMethod.GET, new HttpEntity<>(authHeaders), List.class);
+		assertThat(listaHoy.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+		ResponseEntity<Map> fechaInvalida = rest.exchange(
+			"/api/citas?fecha=2026-13-01", HttpMethod.GET, new HttpEntity<>(authHeaders), Map.class);
+		assertThat(fechaInvalida.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+		ResponseEntity<Map> cita1 = rest.exchange(
+			"/api/citas/1", HttpMethod.GET, new HttpEntity<>(authHeaders), Map.class);
+		assertThat(cita1.getStatusCode()).isEqualTo(HttpStatus.OK);
+
+		ResponseEntity<Map> noExiste = rest.exchange(
+			"/api/citas/99999", HttpMethod.GET, new HttpEntity<>(authHeaders), Map.class);
+		assertThat(noExiste.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+		ResponseEntity<Map> idInvalido = rest.exchange(
+			"/api/citas/abc", HttpMethod.GET, new HttpEntity<>(authHeaders), Map.class);
+		assertThat(idInvalido.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+		// POST fecha pasada -> 400
+		ResponseEntity<Map> fechaPasada = rest.exchange(
+			"/api/citas",
+			HttpMethod.POST,
+			new HttpEntity<>(Map.of(
+				"clienteId", 1,
+				"terapistaId", 1,
+				"servicioId", 1,
+				"horaProgramada", "2020-01-01T10:00:00"), authHeaders),
+			Map.class);
+		assertThat(fechaPasada.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+
+		// POST válido -> 201
+		String horaFutura = LocalDateTime.now().plusDays(45).withHour(10).withMinute(0).withSecond(0).withNano(0)
+			.format(DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+		Map<String, Object> nuevaCita = Map.of(
+			"clienteId", 1,
+			"terapistaId", 1,
+			"servicioId", 1,
+			"horaProgramada", horaFutura);
+
+		ResponseEntity<Map> creada = rest.exchange(
+			"/api/citas", HttpMethod.POST, new HttpEntity<>(nuevaCita, authHeaders), Map.class);
+		assertThat(creada.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+		assertThat(creada.getBody().get("estado")).isEqualTo("RESERVADA");
+		Number nuevoId = (Number) creada.getBody().get("id");
+
+		// POST duplicado mismo terapista/hora -> 409
+		ResponseEntity<Map> duplicada = rest.exchange(
+			"/api/citas", HttpMethod.POST, new HttpEntity<>(nuevaCita, authHeaders), Map.class);
+		assertThat(duplicada.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+
+		// POST con FK inexistente -> 409
+		ResponseEntity<Map> fkInvalida = rest.exchange(
+			"/api/citas",
+			HttpMethod.POST,
+			new HttpEntity<>(Map.of(
+				"clienteId", 99999,
+				"terapistaId", 1,
+				"servicioId", 1,
+				"horaProgramada", horaFutura), authHeaders),
+			Map.class);
+		assertThat(fkInvalida.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+
+		// PUT /iniciar -> 200 y luego 409
+		ResponseEntity<Map> iniciada = rest.exchange(
+			"/api/citas/" + nuevoId + "/iniciar", HttpMethod.PUT, new HttpEntity<>(authHeaders), Map.class);
+		assertThat(iniciada.getStatusCode()).isEqualTo(HttpStatus.OK);
+		assertThat(iniciada.getBody().get("estado")).isEqualTo("EN_ATENCION");
+
+		ResponseEntity<Map> iniciadaOtraVez = rest.exchange(
+			"/api/citas/" + nuevoId + "/iniciar", HttpMethod.PUT, new HttpEntity<>(authHeaders), Map.class);
+		assertThat(iniciadaOtraVez.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+
+		// Logout invalida sesión y SesionListener descuenta sesionesActivas
+		ResponseEntity<Void> logout = rest.exchange(
+			"/api/auth/logout", HttpMethod.POST, new HttpEntity<>(authHeaders), Void.class);
+		assertThat(logout.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+		ResponseEntity<Map> estadoFinal = rest.getForEntity("/api/estado", Map.class);
+		assertThat(((Number) estadoFinal.getBody().get("sesionesActivas")).intValue()).isZero();
+	}
+}
