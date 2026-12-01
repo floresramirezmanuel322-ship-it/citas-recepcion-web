@@ -2,7 +2,7 @@ package pe.edu.senati.citas_recepcion_web.util;
 
 import java.io.IOException;
 
-import tools.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
