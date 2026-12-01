@@ -6,10 +6,8 @@ import org.springframework.test.context.ActiveProfiles;
 
 @SpringBootTest
 @ActiveProfiles("demo")
-class ApplicationTests {
-
+class CitasWebApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }
