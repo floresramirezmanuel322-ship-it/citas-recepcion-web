@@ -11,15 +11,16 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.Set;
+import pe.edu.senati.citas_recepcion_web.comun.Html;
 import pe.edu.senati.citas_recepcion_web.comun.Json;
 import pe.edu.senati.citas_recepcion_web.comun.Sesion;
 import pe.edu.senati.citas_recepcion_web.modelo.UsuarioSesion;
 
-/** Filtro: sin sesión corta la petición con 401; con un rol que no corresponde, con 403. */
-@WebFilter("/api/*")
+/** Filtro: sin sesión corta /api/* con 401 y redirige /web/* a /web/login; con otro rol responde 403. */
+@WebFilter({"/api/*", "/web/*"})
 public class AuthFiltro implements Filter {
 
-	/** Roles que pueden usar esta API. */
+	/** Roles que pueden usar esta API y sus páginas web. */
 	private static final Set<String> ROLES = Set.of("RECEPCIONISTA");
 
 	private final Json json;
@@ -34,30 +35,52 @@ public class AuthFiltro implements Filter {
 		HttpServletRequest req = (HttpServletRequest) request;
 		HttpServletResponse resp = (HttpServletResponse) response;
 
-		if (esPublica(req)) {
+		String ruta = rutaSinContexto(req);
+		if (esPublica(req, ruta)) {
 			chain.doFilter(request, response);
 			return;
 		}
 
+		boolean esWeb = ruta.equals("/web") || ruta.startsWith("/web/");
 		HttpSession sesion = req.getSession(false);
 		if (sesion == null || sesion.getAttribute(Sesion.USUARIO) == null) {
-			json.error(resp, 401, "Primero inicia sesión en POST /api/auth/login");
+			if (esWeb) {
+				resp.sendRedirect(req.getContextPath() + "/web/login");
+			} else {
+				json.error(resp, 401, "Primero inicia sesión en POST /api/auth/login");
+			}
 			return;
 		}
 
 		UsuarioSesion usuario = (UsuarioSesion) sesion.getAttribute(Sesion.USUARIO);
 		if (!ROLES.contains(usuario.rol())) {
-			json.error(resp, 403, "Tu rol (" + usuario.rol() + ") no puede usar esta API");
+			if (esWeb) {
+				resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+				Html.enviar(req, resp, "Acceso denegado",
+					Html.error("Tu rol (" + usuario.rol() + ") no puede acceder al módulo Recepción")
+						+ "<p><a class=\"boton\" href=\""
+						+ Html.esc(req.getContextPath() + "/web/salir")
+						+ "\">Cerrar sesión</a></p>");
+			} else {
+				json.error(resp, 403, "Tu rol (" + usuario.rol() + ") no puede usar esta API");
+			}
 			return;
 		}
 
 		chain.doFilter(request, response);
 	}
 
-	private boolean esPublica(HttpServletRequest req) {
-		String ruta = req.getRequestURI();
+	private String rutaSinContexto(HttpServletRequest req) {
+		String contexto = req.getContextPath();
+		String uri = req.getRequestURI();
+		return contexto.isEmpty() ? uri : uri.substring(contexto.length());
+	}
+
+	private boolean esPublica(HttpServletRequest req, String ruta) {
 		String metodo = req.getMethod();
 		return (metodo.equals("POST") && ruta.equals("/api/auth/login"))
+			|| ruta.equals("/web/login")
+			|| ruta.equals("/web/salir")
 			|| (metodo.equals("GET") && ruta.startsWith("/api/clientes"))
 			|| (metodo.equals("GET") && ruta.equals("/api/estado"));
 	}
