@@ -1,50 +1,47 @@
 package pe.edu.senati.citas_recepcion_web.dao;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
 
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.RowMapper;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
 
 import pe.edu.senati.citas_recepcion_web.modelo.Recepcionista;
 
 @Repository
 public class RecepcionistaDao {
-    private static final RowMapper<Recepcionista> MAPPER = RecepcionistaDao::mapear;
-    private final JdbcTemplate jdbc;
+    @PersistenceContext
+    private EntityManager em;
 
-    public RecepcionistaDao(JdbcTemplate jdbc) {
-        this.jdbc = jdbc;
-    }
-
+    @Transactional(readOnly = true)
     public List<Recepcionista> listar(String turno) {
         if (turno == null) {
-            return jdbc.query("SELECT * FROM recepcionistas ORDER BY apellidos, nombres", MAPPER);
+            return em.createQuery("SELECT r FROM Recepcionista r ORDER BY r.apellidos, r.nombres", Recepcionista.class)
+                    .getResultList();
         }
-        return jdbc.query("SELECT * FROM recepcionistas WHERE turno = ? ORDER BY apellidos, nombres", MAPPER, turno);
+        return em.createQuery("SELECT r FROM Recepcionista r WHERE r.turno = :turno ORDER BY r.apellidos, r.nombres",
+                        Recepcionista.class)
+                .setParameter("turno", turno)
+                .getResultList();
     }
 
+    @Transactional(readOnly = true)
     public Optional<Recepcionista> buscar(Long id) {
-        return jdbc.query("SELECT * FROM recepcionistas WHERE id = ?", MAPPER, id).stream().findFirst();
+        return Optional.ofNullable(em.find(Recepcionista.class, id));
     }
 
+    @Transactional
     public boolean actualizar(Long id, Recepcionista x) {
-        return jdbc.update("UPDATE recepcionistas SET telefono = ?, turno = ? WHERE id = ?",
-                x.getTelefono(), x.getTurno(), id) > 0;
-    }
+        Recepcionista existente = em.find(Recepcionista.class, id);
+        if (existente == null) {
+            return false;
+        }
 
-    private static Recepcionista mapear(ResultSet rs, int row) throws SQLException {
-        Recepcionista x = new Recepcionista();
-        x.setId(rs.getLong("id"));
-        x.setUsuarioId(rs.getLong("usuario_id"));
-        x.setNombres(rs.getString("nombres"));
-        x.setApellidos(rs.getString("apellidos"));
-        x.setDni(rs.getString("dni"));
-        x.setTelefono(rs.getString("telefono"));
-        x.setTurno(rs.getString("turno"));
-        return x;
+        existente.setTelefono(x.getTelefono());
+        existente.setTurno(x.getTurno());
+        em.flush();
+        return true;
     }
 }

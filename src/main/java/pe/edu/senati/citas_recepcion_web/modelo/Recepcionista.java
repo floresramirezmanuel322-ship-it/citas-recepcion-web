@@ -1,12 +1,36 @@
 package pe.edu.senati.citas_recepcion_web.modelo;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+
+@Entity
+@Table(name = "recepcionistas")
 public class Recepcionista {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
     private Long id;
+
+    @Column(name = "usuario_id", nullable = false)
     private Long usuarioId;
+
+    @Column(nullable = false, length = 60)
     private String nombres;
+
+    @Column(nullable = false, length = 60)
     private String apellidos;
+
+    @Column(nullable = false, unique = true, length = 8)
     private String dni;
+
+    @Column(length = 15)
     private String telefono;
+
+    @Column(nullable = false, length = 10)
     private String turno;
 
     public Long getId() { return id; }
