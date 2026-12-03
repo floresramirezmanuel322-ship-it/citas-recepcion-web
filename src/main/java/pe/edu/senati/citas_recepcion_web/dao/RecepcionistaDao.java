@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Repository;
 
 import pe.edu.senati.citas_recepcion_web.modelo.Recepcionista;
+import pe.edu.senati.citas_recepcion_web.dto.CuentaDTO;
 
 @Repository
 public class RecepcionistaDao {
@@ -30,6 +31,16 @@ public class RecepcionistaDao {
     @Transactional(readOnly = true)
     public Optional<Recepcionista> buscar(Long id) {
         return Optional.ofNullable(em.find(Recepcionista.class, id));
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<CuentaDTO> cuenta(Long id) {
+        return Optional.ofNullable(em.find(Recepcionista.class, id))
+                .map(x -> new CuentaDTO(
+                        x.getUsuario().getId(),
+                        x.getUsuario().getEmail(),
+                        x.getUsuario().getActivo()
+                ));
     }
 
     @Transactional

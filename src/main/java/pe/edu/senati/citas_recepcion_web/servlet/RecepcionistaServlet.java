@@ -35,11 +35,18 @@ public class RecepcionistaServlet extends HttpServlet {
             return;
         }
         try {
-            Long id = json.idDeRuta(req);
+            String[] segmentos = path.substring(1).split("/");
+            Long id = Long.valueOf(segmentos[0]);
+            if (segmentos.length == 2 && segmentos[1].equals("cuenta")) {
+                var cuenta = dao.cuenta(id);
+                if (cuenta.isPresent()) json.enviar(resp, 200, cuenta.get());
+                else json.error(resp, 404, "Recepcionista no encontrada");
+                return;
+            }
             var found = dao.buscar(id);
             if (found.isPresent()) json.enviar(resp, 200, found.get());
             else json.error(resp, 404, "Recepcionista no encontrada");
-        } catch (IllegalArgumentException ex) {
+        } catch (NumberFormatException ex) {
             json.error(resp, 400, ex.getMessage());
         }
     }
