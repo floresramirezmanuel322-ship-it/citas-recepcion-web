@@ -1,16 +1,21 @@
 package pe.edu.senati.citas_recepcion_web.modelo;
 
 import java.time.LocalDate;
+import jakarta.persistence.Cacheable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
 
-/** Entidad JPA: la clase Cliente unida a la tabla clientes mediante anotaciones. */
+/** Entidad JPA cacheada en segundo nivel: se lee mucho y cambia poco. */
 @Entity
 @Table(name = "clientes")
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class Cliente {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
