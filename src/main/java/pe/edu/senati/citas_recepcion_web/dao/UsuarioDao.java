@@ -22,7 +22,8 @@ public class UsuarioDao {
                 WHERE r.id = u.rolId AND u.email = :email
                 """, UsuarioLogin.class)
                 .setParameter("email", email)
-                .getResultStream()
+                .getResultList()
+                .stream()
                 .findFirst();
     }
 }

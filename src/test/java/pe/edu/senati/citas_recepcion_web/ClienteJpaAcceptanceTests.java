@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -24,6 +25,9 @@ import org.springframework.test.context.ActiveProfiles;
 	properties = "spring.jpa.properties.hibernate.generate_statistics=true")
 @ActiveProfiles("demo")
 class ClienteJpaAcceptanceTests {
+	private static final ParameterizedTypeReference<Map<String, Object>> MAP_RESPONSE =
+		new ParameterizedTypeReference<>() {};
+
 	@Autowired
 	private TestRestTemplate rest;
 
@@ -31,14 +35,14 @@ class ClienteJpaAcceptanceTests {
 	private EntityManagerFactory entityManagerFactory;
 
 	@Test
-	@SuppressWarnings("unchecked")
 	void endpointsYPaginaDeClientesConPersistenciaJpa() {
 		HttpHeaders loginHeaders = new HttpHeaders();
 		loginHeaders.setContentType(MediaType.APPLICATION_JSON);
-		ResponseEntity<Map> login = rest.postForEntity(
+		ResponseEntity<Map<String, Object>> login = rest.exchange(
 			"/api/auth/login",
+			HttpMethod.POST,
 			new HttpEntity<>(Map.of("email", "rosa.medina@terapias.pe", "password", "Clave123"), loginHeaders),
-			Map.class);
+			MAP_RESPONSE);
 		assertThat(login.getStatusCode()).isEqualTo(HttpStatus.OK);
 
 		String setCookie = login.getHeaders().getFirst(HttpHeaders.SET_COOKIE);
@@ -49,32 +53,32 @@ class ClienteJpaAcceptanceTests {
 
 		String dni = String.format("%08d", Math.floorMod(System.nanoTime(), 100_000_000L));
 		Map<String, Object> original = datosCliente(dni, "Cliente JPA " + dni);
-		ResponseEntity<Map> creada = rest.exchange(
-			"/api/clientes", HttpMethod.POST, new HttpEntity<>(original, authHeaders), Map.class);
+		ResponseEntity<Map<String, Object>> creada = rest.exchange(
+			"/api/clientes", HttpMethod.POST, new HttpEntity<>(original, authHeaders), MAP_RESPONSE);
 		assertThat(creada.getStatusCode()).isEqualTo(HttpStatus.CREATED);
 		Long id = ((Number) creada.getBody().get("id")).longValue();
 
-		ResponseEntity<Map> encontrada = rest.exchange(
-			"/api/clientes/" + id, HttpMethod.GET, new HttpEntity<>(authHeaders), Map.class);
+		ResponseEntity<Map<String, Object>> encontrada = rest.exchange(
+			"/api/clientes/" + id, HttpMethod.GET, new HttpEntity<>(authHeaders), MAP_RESPONSE);
 		assertThat(encontrada.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(encontrada.getBody().get("dni")).isEqualTo(dni);
 
 		Statistics statistics = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
 		Map<String, Object> actualizada = datosCliente(dni, "Cliente actualizado " + dni);
 		statistics.clear();
-		ResponseEntity<Map> putConCambios = rest.exchange(
-			"/api/clientes/" + id, HttpMethod.PUT, new HttpEntity<>(actualizada, authHeaders), Map.class);
+		ResponseEntity<Map<String, Object>> putConCambios = rest.exchange(
+			"/api/clientes/" + id, HttpMethod.PUT, new HttpEntity<>(actualizada, authHeaders), MAP_RESPONSE);
 		assertThat(putConCambios.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(statistics.getEntityUpdateCount()).isEqualTo(1);
 
 		statistics.clear();
-		ResponseEntity<Map> putSinCambios = rest.exchange(
-			"/api/clientes/" + id, HttpMethod.PUT, new HttpEntity<>(actualizada, authHeaders), Map.class);
+		ResponseEntity<Map<String, Object>> putSinCambios = rest.exchange(
+			"/api/clientes/" + id, HttpMethod.PUT, new HttpEntity<>(actualizada, authHeaders), MAP_RESPONSE);
 		assertThat(putSinCambios.getStatusCode()).isEqualTo(HttpStatus.OK);
 		assertThat(statistics.getEntityUpdateCount()).isZero();
 
-		ResponseEntity<Map> duplicada = rest.exchange(
-			"/api/clientes", HttpMethod.POST, new HttpEntity<>(original, authHeaders), Map.class);
+		ResponseEntity<Map<String, Object>> duplicada = rest.exchange(
+			"/api/clientes", HttpMethod.POST, new HttpEntity<>(original, authHeaders), MAP_RESPONSE);
 		assertThat(duplicada.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 
 		ResponseEntity<String> pagina = rest.exchange(
