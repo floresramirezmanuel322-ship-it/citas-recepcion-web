@@ -2,11 +2,16 @@ package pe.edu.senati.citas_recepcion_web.modelo;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 
 /** Entidad JPA: la clase Comprobante de la clase 1, ahora unida a la tabla comprobantes con anotaciones. */
@@ -48,6 +53,17 @@ public class Comprobante {
     @Column(nullable = false)
     private String estado;
 
+    /** Un comprobante tiene muchos pagos. mappedBy: la clave foránea la maneja Pago.comprobante */
+    @OneToMany(mappedBy = "comprobante", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Pago> pagos = new ArrayList<>();
+
+    /** Mantiene los dos lados de la relación. Con cascade, guardar el comprobante guarda el pago. */
+    public void agregarPago(Pago hijo) {
+        hijo.setComprobante(this);
+        pagos.add(hijo);
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -80,4 +96,6 @@ public class Comprobante {
 
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
+
+    public List<Pago> getPagos() { return pagos; }
 }
