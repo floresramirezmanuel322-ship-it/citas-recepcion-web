@@ -18,22 +18,38 @@ public final class Html {
 	};
 
 	private static final String ESTILOS = """
-		body { font-family: Segoe UI, Arial, sans-serif; margin: 0; background: #F3F4F6; color: #111827; }
-		nav { background: #1E3A8A; padding: 10px 20px; display: flex; gap: 16px; align-items: center; }
-		nav a { color: white; text-decoration: none; font-weight: 600; }
-		nav .usuario { margin-left: auto; color: #BFDBFE; }
-		main { max-width: 1000px; margin: 20px auto; background: white; padding: 20px 28px; border-radius: 10px; }
-		table { border-collapse: collapse; width: 100%; }
-		th, td { border-bottom: 1px solid #E5E7EB; padding: 6px 8px; text-align: left; }
-		th { background: #EFF6FF; }
-		label { display: block; margin-top: 10px; font-weight: 600; }
-		input, select { padding: 6px; width: 100%; max-width: 360px; }
-		input[type=checkbox] { width: auto; }
-		button, .boton { background: #2563EB; color: white; border: 0; padding: 7px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 10px; }
+		* { box-sizing: border-box; }
+		body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #F8FAFC; color: #0F172A; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+		nav { background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%); padding: 12px 28px; display: flex; gap: 8px; align-items: center; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12); position: sticky; top: 0; z-index: 10; flex-wrap: wrap; }
+		nav a { color: #E2E8F0; text-decoration: none; font-weight: 500; font-size: 14px; padding: 7px 12px; border-radius: 8px; transition: background 0.15s, color 0.15s; }
+		nav a:hover { background: rgba(255, 255, 255, 0.14); color: #FFFFFF; }
+		nav .usuario { margin-left: auto; color: #BFDBFE; font-size: 13px; background: rgba(255, 255, 255, 0.1); padding: 5px 12px; border-radius: 999px; }
+		main { max-width: 1080px; margin: 28px auto; background: #FFFFFF; padding: 28px 32px; border-radius: 14px; border: 1px solid #E2E8F0; box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06); }
+		h1 { margin: 0 0 20px 0; font-size: 24px; font-weight: 700; color: #0F172A; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; }
+		h2 { font-size: 18px; color: #1E293B; margin-top: 24px; }
+		form { margin-bottom: 20px; }
+		form[method="get"] { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: #F8FAFC; padding: 14px 16px; border-radius: 10px; border: 1px solid #E2E8F0; }
+		form[method="get"] label { margin-top: 0; font-size: 13px; color: #475569; }
+		form[method="get"] input { width: auto; min-width: 180px; }
+		form[method="get"] button, form[method="get"] .boton { margin-top: 0; }
+		table { border-collapse: separate; border-spacing: 0; width: 100%; margin-top: 12px; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; }
+		th, td { border-bottom: 1px solid #E2E8F0; padding: 11px 14px; text-align: left; font-size: 14px; }
+		th { background: #F1F5F9; color: #475569; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+		tr:last-child td { border-bottom: none; }
+		tbody tr:hover td { background: #F8FAFC; }
+		label { display: block; margin-top: 14px; margin-bottom: 5px; font-weight: 600; font-size: 13px; color: #334155; }
+		input, select { padding: 8px 12px; width: 100%; max-width: 380px; border: 1px solid #CBD5E1; border-radius: 8px; font-size: 14px; color: #0F172A; background: #FFFFFF; transition: border-color 0.15s, box-shadow 0.15s; }
+		input:focus, select:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+		input[type=checkbox] { width: auto; accent-color: #2563EB; }
+		button, .boton { background: #2563EB; color: #FFFFFF; border: 0; padding: 8px 16px; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; margin-top: 12px; font-size: 14px; font-weight: 500; transition: background 0.15s, transform 0.05s, box-shadow 0.15s; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08); }
+		button:hover, .boton:hover { background: #1D4ED8; }
+		button:active, .boton:active { transform: translateY(1px); }
+		td button, td .boton { margin-top: 0; padding: 6px 12px; font-size: 13px; }
 		.peligro { background: #DC2626; }
-		.ok { background: #DCFCE7; color: #166534; padding: 8px; border-radius: 6px; }
-		.error { background: #FEE2E2; color: #991B1B; padding: 8px; border-radius: 6px; }
-		footer { text-align: center; color: #6B7280; font-size: 13px; margin: 20px; }
+		.peligro:hover { background: #B91C1C; }
+		.ok { background: #ECFDF5; color: #065F46; padding: 11px 14px; border-radius: 8px; border-left: 4px solid #10B981; font-size: 14px; }
+		.error { background: #FEF2F2; color: #991B1B; padding: 11px 14px; border-radius: 8px; border-left: 4px solid #EF4444; font-size: 14px; }
+		footer { text-align: center; color: #64748B; font-size: 12px; margin: 24px 0 32px; }
 		""";
 
 	private static final String SCRIPT = """

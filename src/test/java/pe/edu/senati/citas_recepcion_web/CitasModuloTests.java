@@ -72,6 +72,10 @@ class CitasModuloTests {
 			"/api/citas", HttpMethod.GET, new HttpEntity<>(authHeaders), LIST_RESPONSE);
 		assertThat(listaHoy.getStatusCode()).isEqualTo(HttpStatus.OK);
 
+		ResponseEntity<List<Map<String, Object>>> atenciones = rest.exchange(
+			"/api/citas/atenciones", HttpMethod.GET, new HttpEntity<>(authHeaders), LIST_RESPONSE);
+		assertThat(atenciones.getStatusCode()).isEqualTo(HttpStatus.OK);
+
 		ResponseEntity<Map<String, Object>> fechaInvalida = rest.exchange(
 			"/api/citas?fecha=2026-13-01", HttpMethod.GET, new HttpEntity<>(authHeaders), MAP_RESPONSE);
 		assertThat(fechaInvalida.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
@@ -120,7 +124,7 @@ class CitasModuloTests {
 			"/api/citas", HttpMethod.POST, new HttpEntity<>(nuevaCita, authHeaders), MAP_RESPONSE);
 		assertThat(duplicada.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
 
-		// POST con FK inexistente -> 409
+		// POST con referencia inexistente -> 400
 		ResponseEntity<Map<String, Object>> fkInvalida = rest.exchange(
 			"/api/citas",
 			HttpMethod.POST,
@@ -130,7 +134,7 @@ class CitasModuloTests {
 				"servicioId", 1,
 				"horaProgramada", horaFutura), authHeaders),
 			MAP_RESPONSE);
-		assertThat(fkInvalida.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+		assertThat(fkInvalida.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 
 		// PUT /iniciar -> 200 y luego 409
 		ResponseEntity<Map<String, Object>> iniciada = rest.exchange(

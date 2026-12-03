@@ -3,9 +3,12 @@ package pe.edu.senati.citas_recepcion_web.modelo;
 import java.time.LocalDateTime;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 /** Entidad JPA: una fila de la tabla citas. */
@@ -17,14 +20,17 @@ public class Cita {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-	@Column(name = "cliente_id", nullable = false)
-	private Long clienteId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "cliente_id", nullable = false)
+	private Cliente cliente;
 
-	@Column(name = "terapista_id", nullable = false)
-	private Long terapistaId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "terapista_id", nullable = false)
+	private Terapista terapista;
 
-	@Column(name = "servicio_id", nullable = false)
-	private Long servicioId;
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "servicio_id", nullable = false)
+	private Servicio servicio;
 
 	@Column(name = "hora_programada", nullable = false)
 	private LocalDateTime horaProgramada;
@@ -37,12 +43,12 @@ public class Cita {
 
 	public Long getId() { return id; }
 	public void setId(Long id) { this.id = id; }
-	public Long getClienteId() { return clienteId; }
-	public void setClienteId(Long clienteId) { this.clienteId = clienteId; }
-	public Long getTerapistaId() { return terapistaId; }
-	public void setTerapistaId(Long terapistaId) { this.terapistaId = terapistaId; }
-	public Long getServicioId() { return servicioId; }
-	public void setServicioId(Long servicioId) { this.servicioId = servicioId; }
+	public Cliente getCliente() { return cliente; }
+	public void setCliente(Cliente cliente) { this.cliente = cliente; }
+	public Terapista getTerapista() { return terapista; }
+	public void setTerapista(Terapista terapista) { this.terapista = terapista; }
+	public Servicio getServicio() { return servicio; }
+	public void setServicio(Servicio servicio) { this.servicio = servicio; }
 	public LocalDateTime getHoraProgramada() { return horaProgramada; }
 	public void setHoraProgramada(LocalDateTime horaProgramada) { this.horaProgramada = horaProgramada; }
 	public String getEstado() { return estado; }

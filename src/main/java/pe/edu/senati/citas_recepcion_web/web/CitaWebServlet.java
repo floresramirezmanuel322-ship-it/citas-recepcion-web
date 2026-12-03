@@ -9,7 +9,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import pe.edu.senati.citas_recepcion_web.comun.Html;
 import pe.edu.senati.citas_recepcion_web.dao.CitaDao;
-import pe.edu.senati.citas_recepcion_web.modelo.Cita;
+import pe.edu.senati.citas_recepcion_web.dto.CitaDTO;
 
 /** Página HTML para listar citas por día e iniciar la atención de citas reservadas. */
 @WebServlet("/web/citas")
@@ -46,18 +46,18 @@ public class CitaWebServlet extends HttpServlet {
 			.append("<th>Fecha y hora</th><th>Estado</th><th>Valoración</th><th>Acción</th>")
 			.append("</tr></thead><tbody>");
 
-		for (Cita c : dao.listar(fecha)) {
+		for (CitaDTO cita : dao.listar(fecha)) {
 			html.append("<tr>")
-				.append("<td>").append(Html.esc(c.getId())).append("</td>")
-				.append("<td>").append(Html.esc(c.getClienteId())).append("</td>")
-				.append("<td>").append(Html.esc(c.getTerapistaId())).append("</td>")
-				.append("<td>").append(Html.esc(c.getServicioId())).append("</td>")
-				.append("<td>").append(Html.esc(c.getHoraProgramada())).append("</td>")
-				.append("<td>").append(Html.esc(c.getEstado())).append("</td>")
-				.append("<td>").append(Html.esc(c.getValoracion())).append("</td>")
+				.append("<td>").append(Html.esc(cita.id())).append("</td>")
+				.append("<td>").append(Html.esc(cita.cliente())).append("</td>")
+				.append("<td>").append(Html.esc(cita.terapista())).append("</td>")
+				.append("<td>").append(Html.esc(cita.servicio())).append("</td>")
+				.append("<td>").append(Html.esc(cita.horaProgramada())).append("</td>")
+				.append("<td>").append(Html.esc(cita.estado())).append("</td>")
+				.append("<td>").append(Html.esc(cita.valoracion())).append("</td>")
 				.append("<td>");
-			if ("RESERVADA".equals(c.getEstado())) {
-				String urlApi = contexto + "/api/citas/" + c.getId() + "/iniciar";
+			if ("RESERVADA".equals(cita.estado())) {
+				String urlApi = contexto + "/api/citas/" + cita.id() + "/iniciar";
 				html.append("<button type=\"button\" onclick=\"api('PUT', '")
 					.append(Html.esc(urlApi))
 					.append("', null, location.href)\">Iniciar</button>");
