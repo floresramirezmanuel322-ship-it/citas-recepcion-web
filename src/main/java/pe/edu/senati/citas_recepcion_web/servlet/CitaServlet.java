@@ -10,12 +10,15 @@ import java.time.format.DateTimeParseException;
 import org.springframework.dao.DataIntegrityViolationException;
 import pe.edu.senati.citas_recepcion_web.comun.Json;
 import pe.edu.senati.citas_recepcion_web.dao.CitaDao;
-import pe.edu.senati.citas_recepcion_web.modelo.Cita;
+import pe.edu.senati.citas_recepcion_web.dao.CitaRechazadaException;
+import pe.edu.senati.citas_recepcion_web.dto.CitaDTO;
+import pe.edu.senati.citas_recepcion_web.dto.CitaNuevaDTO;
 
 /**
  * Servlet de citas:
  * GET  /api/citas?fecha=AAAA-MM-DD
  * GET  /api/citas/{id}
+ * GET  /api/citas/atenciones
  * POST /api/citas
  * PUT  /api/citas/{id}/iniciar
  */
@@ -33,6 +36,10 @@ public class CitaServlet extends HttpServlet {
 	@Override
 	protected void doGet(HttpServletRequest req, HttpServletResponse resp) {
 		try {
+			if ("/atenciones".equals(req.getPathInfo())) {
+				json.enviar(resp, 200, dao.reporte());
+				return;
+			}
 			Long id = json.idDeRuta(req);
 			if (id == null) {
 				String fechaParam = req.getParameter("fecha");
@@ -55,9 +62,11 @@ public class CitaServlet extends HttpServlet {
 	@Override
 	protected void doPost(HttpServletRequest req, HttpServletResponse resp) {
 		try {
-			Cita cita = json.leer(req, Cita.class);
-			validar(cita);
-			json.enviar(resp, 201, dao.crear(cita));
+			CitaNuevaDTO datos = json.leer(req, CitaNuevaDTO.class);
+			validar(datos);
+			json.enviar(resp, 201, dao.crear(datos));
+		} catch (CitaRechazadaException e) {
+			json.error(resp, e.getStatus(), e.getMessage());
 		} catch (IllegalArgumentException e) {
 			json.error(resp, 400, e.getMessage());
 		} catch (DataIntegrityViolationException e) {
@@ -74,11 +83,11 @@ public class CitaServlet extends HttpServlet {
 				return;
 			}
 			if ("iniciar".equals(json.subruta(req))) {
-				Cita actual = dao.buscar(id).orElse(null);
+				CitaDTO actual = dao.buscar(id).orElse(null);
 				if (actual == null) {
 					json.error(resp, 404, "No existe la cita " + id);
-				} else if (!"RESERVADA".equals(actual.getEstado())) {
-					json.error(resp, 409, "Solo se puede iniciar si está RESERVADA; está " + actual.getEstado());
+				} else if (!"RESERVADA".equals(actual.estado())) {
+					json.error(resp, 409, "Solo se puede iniciar si está RESERVADA; está " + actual.estado());
 				} else {
 					dao.cambiarEstado(id, "EN_ATENCION");
 					json.enviar(resp, 200, dao.buscar(id).orElseThrow());
@@ -100,21 +109,23 @@ public class CitaServlet extends HttpServlet {
 		return "El terapista ya tiene una cita a esa hora";
 	}
 
-	/** Con Servlets las validaciones se escriben a mano. */
-	private void validar(Cita cita) {
-		if (cita.getClienteId() == null) {
+	private void validar(CitaNuevaDTO datos) {
+		if (datos == null) {
+			throw new IllegalArgumentException("Falta el cuerpo de la cita");
+		}
+		if (datos.clienteId() == null) {
 			throw new IllegalArgumentException("Falta el campo Cliente");
 		}
-		if (cita.getTerapistaId() == null) {
+		if (datos.terapistaId() == null) {
 			throw new IllegalArgumentException("Falta el campo Terapista");
 		}
-		if (cita.getServicioId() == null) {
+		if (datos.servicioId() == null) {
 			throw new IllegalArgumentException("Falta el campo Servicio");
 		}
-		if (cita.getHoraProgramada() == null) {
+		if (datos.horaProgramada() == null) {
 			throw new IllegalArgumentException("Falta el campo Fecha y hora");
 		}
-		if (!cita.getHoraProgramada().isAfter(LocalDateTime.now())) {
+		if (!datos.horaProgramada().isAfter(LocalDateTime.now())) {
 			throw new IllegalArgumentException("Fecha y hora: debe ser en el futuro");
 		}
 	}

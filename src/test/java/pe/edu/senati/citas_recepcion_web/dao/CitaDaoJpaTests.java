@@ -12,7 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
-import pe.edu.senati.citas_recepcion_web.modelo.Cita;
+import pe.edu.senati.citas_recepcion_web.dto.CitaDTO;
+import pe.edu.senati.citas_recepcion_web.dto.CitaNuevaDTO;
 
 @SpringBootTest
 @ActiveProfiles("demo")
@@ -25,38 +26,36 @@ class CitaDaoJpaTests {
 	@Test
 	void listaBuscaCreaYCambiaEstadoDeCitas() {
 		LocalDate fecha = LocalDate.now().plusDays(90);
-		Cita tarde = cita(1L, 1L, 1L, fecha.atTime(15, 0));
-		tarde.setId(999L);
-		tarde.setEstado("ATENDIDA");
-		tarde.setValoracion(5);
-
-		Cita creadaTarde = dao.crear(tarde);
-		Cita creadaTemprano = dao.crear(cita(1L, 1L, 1L, fecha.atTime(9, 30)));
+		CitaDTO creadaTarde = dao.crear(cita(1L, 1L, 1L, fecha.atTime(15, 0)));
+		CitaDTO creadaTemprano = dao.crear(cita(1L, 1L, 1L, fecha.atTime(9, 30)));
 		dao.crear(cita(1L, 1L, 1L, fecha.plusDays(1).atTime(8, 0)));
 
-		assertThat(creadaTarde.getId()).isNotNull().isNotEqualTo(999L);
-		assertThat(creadaTarde.getEstado()).isEqualTo("RESERVADA");
-		assertThat(creadaTarde.getValoracion()).isNull();
+		assertThat(creadaTarde.id()).isNotNull();
+		assertThat(creadaTarde.estado()).isEqualTo("RESERVADA");
+		assertThat(creadaTarde.valoracion()).isNull();
+		assertThat(creadaTarde.cliente()).isNotBlank();
+		assertThat(creadaTarde.terapista()).isNotBlank();
+		assertThat(creadaTarde.servicio()).isNotBlank();
 
-		assertThat(dao.buscar(creadaTarde.getId()))
+		assertThat(dao.buscar(creadaTarde.id()))
 			.get()
-			.satisfies(encontrada -> assertThat(encontrada.getHoraProgramada()).isEqualTo(fecha.atTime(15, 0)));
+			.satisfies(encontrada -> assertThat(encontrada.horaProgramada()).isEqualTo(fecha.atTime(15, 0)));
 		assertThat(dao.buscar(Long.MAX_VALUE)).isEmpty();
 
-		List<Cita> delDia = dao.listar(fecha);
+		List<CitaDTO> delDia = dao.listar(fecha);
 		assertThat(delDia)
-			.extracting(Cita::getId)
-			.containsExactly(creadaTemprano.getId(), creadaTarde.getId());
+			.extracting(CitaDTO::id)
+			.containsExactly(creadaTemprano.id(), creadaTarde.id());
 
-		assertThat(dao.cambiarEstado(creadaTarde.getId(), "EN_ATENCION")).isTrue();
-		assertThat(dao.buscar(creadaTarde.getId()))
+		assertThat(dao.cambiarEstado(creadaTarde.id(), "EN_ATENCION")).isTrue();
+		assertThat(dao.buscar(creadaTarde.id()))
 			.get()
-			.satisfies(actualizada -> assertThat(actualizada.getEstado()).isEqualTo("EN_ATENCION"));
+			.satisfies(actualizada -> assertThat(actualizada.estado()).isEqualTo("EN_ATENCION"));
 		assertThat(dao.cambiarEstado(Long.MAX_VALUE, "EN_ATENCION")).isFalse();
 	}
 
 	@Test
-	void crearFallaEnFlushCuandoDuplicaTerapistaYHoraOConFkInvalida() {
+	void crearFallaEnFlushCuandoDuplicaTerapistaYRechazaReferenciasInexistentes() {
 		LocalDateTime hora = LocalDate.now().plusDays(95).atTime(11, 0);
 		dao.crear(cita(1L, 1L, 1L, hora));
 
@@ -64,15 +63,11 @@ class CitaDaoJpaTests {
 			.isInstanceOf(DataIntegrityViolationException.class);
 
 		assertThatThrownBy(() -> dao.crear(cita(99999L, 1L, 1L, hora.plusHours(1))))
-			.isInstanceOf(DataIntegrityViolationException.class);
+			.isInstanceOf(CitaRechazadaException.class)
+			.hasMessage("No existe: revisa cliente, terapista o servicio");
 	}
 
-	private Cita cita(Long clienteId, Long terapistaId, Long servicioId, LocalDateTime horaProgramada) {
-		Cita c = new Cita();
-		c.setClienteId(clienteId);
-		c.setTerapistaId(terapistaId);
-		c.setServicioId(servicioId);
-		c.setHoraProgramada(horaProgramada);
-		return c;
+	private CitaNuevaDTO cita(Long clienteId, Long terapistaId, Long servicioId, LocalDateTime horaProgramada) {
+		return new CitaNuevaDTO(clienteId, terapistaId, servicioId, horaProgramada);
 	}
 }
