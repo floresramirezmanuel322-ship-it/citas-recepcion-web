@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Nueva cita')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <style>
+        .titulo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; flex-wrap: wrap; }
+        .titulo h1 { margin: 0 auto 0 0; padding: 0; border: 0; }
+        .campo { margin-bottom: 14px; }
+        .campo label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 13px; color: #334155; }
+        .campo select, .campo input { width: 100%; max-width: 420px; padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 8px; font: inherit; font-size: 14px; }
+        .acciones { display: flex; gap: 12px; align-items: center; margin-top: 16px; }
+        .acciones button { margin-top: 0; }
+    </style>
+
+    <div class="titulo">
+        <h1>Nueva cita</h1>
+        <a th:href="@{/citas}">Volver</a>
+    </div>
+
+    <section th:replace="~{fragmentos :: mensajes}"></section>
+
+    <form method="post" th:action="@{/citas}">
+        <div class="campo">
+            <label for="clienteId">Cliente</label>
+            <select id="clienteId" name="clienteId" required>
+                <option value="">Selecciona un cliente...</option>
+                <option th:each="c : ${clientes}"
+                        th:value="${c.id}"
+                        th:text="|${c.nombres} ${c.apellidos} (${c.dni})|">Cliente</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="terapistaId">Terapista</label>
+            <select id="terapistaId" name="terapistaId" required>
+                <option value="">Selecciona un terapista...</option>
+                <option th:each="t : ${terapistas}"
+                        th:value="${t.id}"
+                        th:text="|${t.nombres} ${t.apellidos}|">Terapista</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="servicioId">Servicio</label>
+            <select id="servicioId" name="servicioId" required>
+                <option value="">Selecciona un servicio...</option>
+                <option th:each="s : ${servicios}"
+                        th:value="${s.id}"
+                        th:text="|${s.titulo} (S/ ${s.costo} · ${s.duracion} min)|">Servicio</option>
+            </select>
+        </div>
+
+        <div class="campo">
+            <label for="horaProgramada">Fecha y hora</label>
+            <input id="horaProgramada" type="datetime-local" name="horaProgramada" required>
+        </div>
+
+        <div class="acciones">
+            <button type="submit">Guardar</button>
+            <a th:href="@{/citas}">Cancelar</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
