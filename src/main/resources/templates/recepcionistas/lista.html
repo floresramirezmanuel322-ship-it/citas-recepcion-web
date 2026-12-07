@@ -27,7 +27,10 @@
             <td th:text="${r.dni != null ? r.dni : '-'}">-</td>
             <td th:text="${r.telefono != null ? r.telefono : '-'}">-</td>
             <td th:text="${r.turno == 'MANANA' ? 'MAÑANA' : (r.turno != null ? r.turno : '-')}">-</td>
-            <td><a class="boton" th:href="@{/recepcionistas/{id}(id=${r.id})}">Ver</a></td>
+            <td>
+                <a class="boton" th:href="@{/recepcionistas/{id}(id=${r.id})}">Ver</a>
+                <a class="boton" th:href="@{/web/recepcionistas/editar(id=${r.id})}">Editar</a>
+            </td>
         </tr>
         <tr th:if="${#lists.isEmpty(recepcionistas)}"><td colspan="8">No hay recepcionistas para mostrar.</td></tr>
         </tbody>
