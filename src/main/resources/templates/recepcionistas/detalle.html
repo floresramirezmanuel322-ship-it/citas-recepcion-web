@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Recepcionista')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <h1>Recepcionista <span th:text="${x.id}">1</span></h1>
+    <table>
+        <tbody>
+        <tr><th>Usuario</th><td th:text="${x.usuarioId != null ? x.usuarioId : '-'}">-</td></tr>
+        <tr><th>Nombres</th><td th:text="${x.nombres != null ? x.nombres : '-'}">-</td></tr>
+        <tr><th>Apellidos</th><td th:text="${x.apellidos != null ? x.apellidos : '-'}">-</td></tr>
+        <tr><th>DNI</th><td th:text="${x.dni != null ? x.dni : '-'}">-</td></tr>
+        <tr><th>Teléfono</th><td th:text="${x.telefono != null ? x.telefono : '-'}">-</td></tr>
+        <tr><th>Turno</th><td th:text="${x.turno != null ? x.turno : '-'}">-</td></tr>
+        </tbody>
+    </table>
+    <h2>Cuenta de usuario</h2>
+    <!-- reto 4: Thymeleaf muestra en el servidor la cuenta relacionada, sin JavaScript ni fetch -->
+    <table class="ficha">
+        <tbody>
+        <tr><th>Id de la cuenta</th><td th:text="${cuenta.id}">1</td></tr>
+        <tr><th>Correo</th><td th:text="${cuenta.email}">correo</td></tr>
+        <tr>
+            <th>Estado</th>
+            <td><span class="etiqueta" th:classappend="${cuenta.activo} ? ' si' : ' no'"
+                      th:text="${cuenta.activo} ? 'Activa' : 'Inactiva'">Activa</span></td>
+        </tr>
+        </tbody>
+    </table>
+    <a class="boton" th:href="@{/recepcionistas}">Volver</a>
+</main>
+</body>
+</html>

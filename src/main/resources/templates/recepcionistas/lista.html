@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Recepcionistas')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <h1>Recepcionistas</h1>
+    <form method="get" th:action="@{/recepcionistas}">
+        <label for="turno">Filtrar por turno</label>
+        <select id="turno" name="turno">
+            <option value="">Todos</option>
+            <option value="MANANA" th:selected="${turno == 'MANANA'}">MAÑANA</option>
+            <option value="TARDE" th:selected="${turno == 'TARDE'}">TARDE</option>
+        </select>
+        <button type="submit">Filtrar</button>
+    </form>
+    <table>
+        <thead>
+        <tr><th>Id</th><th>Usuario</th><th>Nombres</th><th>Apellidos</th><th>DNI</th><th>Teléfono</th><th>Turno</th><th>Acción</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="r : ${recepcionistas}">
+            <td th:text="${r.id}">1</td>
+            <td th:text="${r.usuarioId != null ? r.usuarioId : '-'}">-</td>
+            <td th:text="${r.nombres != null ? r.nombres : '-'}">-</td>
+            <td th:text="${r.apellidos != null ? r.apellidos : '-'}">-</td>
+            <td th:text="${r.dni != null ? r.dni : '-'}">-</td>
+            <td th:text="${r.telefono != null ? r.telefono : '-'}">-</td>
+            <td th:text="${r.turno == 'MANANA' ? 'MAÑANA' : (r.turno != null ? r.turno : '-')}">-</td>
+            <td><a class="boton" th:href="@{/recepcionistas/{id}(id=${r.id})}">Ver</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(recepcionistas)}"><td colspan="8">No hay recepcionistas para mostrar.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
