@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Comprobantes')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div class="titulo">
+        <h1>Comprobantes</h1>
+        <a class="boton" th:href="@{/comprobantes/resumen}">Resumen</a>   <!-- reto 4 -->
+    </div>
+
+    <form class="filtro" th:action="@{/comprobantes}" method="get">
+        <input type="number" name="clienteId" th:value="${clienteId}" placeholder="Cliente">
+        <button type="submit" class="boton">Ver</button>
+        <a th:href="@{/comprobantes}">Limpiar</a>
+    </form>
+
+    <table>
+        <thead><tr><th>Cita</th><th>Cliente</th><th>Tipo</th><th>Serie</th><th>Número</th><th>Fecha</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${comprobantes}">
+            <td th:text="${x.citaId != null ? x.citaId : '-'}">-</td>
+            <td th:text="${x.clienteId != null ? x.clienteId : '-'}">-</td>
+            <td th:text="${x.tipo != null ? x.tipo : '-'}">-</td>
+            <td th:text="${x.serie != null ? x.serie : '-'}">-</td>
+            <td th:text="${x.numero != null ? x.numero : '-'}">-</td>
+            <td th:text="${x.fecha == null ? '-' : #temporals.format(x.fecha, 'dd/MM/yyyy HH:mm')}">-</td>
+            <td><a th:href="@{/comprobantes/{id}(id=${x.id})}">Ver</a></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(comprobantes)}"><td colspan="7">No se encontraron registros.</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
