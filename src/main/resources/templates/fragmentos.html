@@ -1,34 +1,26 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head th:fragment="cabeza(titulo)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${titulo} + ' · citas-recepcion-web'">Recepcionistas</title>
-    <style>
-        * { box-sizing: border-box; }
-        body { font-family: system-ui, sans-serif; margin: 0; background: #F8FAFC; color: #0F172A; line-height: 1.5; }
-        nav { background: #0F172A; padding: 12px 28px; display: flex; gap: 12px; }
-        nav a { color: #E2E8F0; text-decoration: none; }
-        main { max-width: 1080px; margin: 28px auto; background: #FFF; padding: 28px 32px; border-radius: 12px; }
-        h1 { font-size: 24px; }
-        table { border-collapse: collapse; width: 100%; margin: 12px 0 20px; }
-        th, td { border: 1px solid #E2E8F0; padding: 10px 12px; text-align: left; }
-        th { background: #F1F5F9; }
-        input, select, button, .boton { padding: 8px 12px; border: 1px solid #CBD5E1; border-radius: 6px; }
-        button, .boton { display: inline-block; background: #2563EB; color: white; text-decoration: none; cursor: pointer; }
-        .etiqueta { border-radius: 999px; padding: 3px 10px; }
-        .etiqueta.si { background: #DCFCE7; color: #166534; }
-        .etiqueta.no { background: #FEE2E2; color: #991B1B; }
-        .error { background: #FEF2F2; color: #991B1B; padding: 12px; }
-    </style>
+    <title th:text="|${titulo} · citas-recepcion-web|">citas-recepcion-web</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body>
-<nav th:fragment="menu">
-    <a th:href="@{/}">Inicio</a>
-    <a th:href="@{/recepcionistas}">Recepcionistas</a>
-    <a th:href="@{/web/inicio}">Módulo web</a>
-    <a th:href="@{/web/salir}">Salir</a>
+<nav th:fragment="menu" aria-label="Menú principal">
+    <a th:href="@{/web/clientes}">Clientes</a>
+    <a th:href="@{/web/recepcionistas}">Recepcionistas</a>
+    <a th:href="@{/web/comprobantes}">Comprobantes</a>
+    <a th:href="@{/web/citas}">Citas</a>
+    <a th:href="@{/hibernate}">Hibernate</a>
+    <span class="usuario" th:if="${session.usuario != null}" th:text="${session.usuario.email}">usuario</span>
+    <form th:if="${session.usuario != null}" method="get" th:action="@{/web/salir}">
+        <button type="submit" class="enlace-menu">Salir</button>
+    </form>
 </nav>
-<div th:fragment="mensajes"></div>
+<section th:fragment="mensajes" aria-live="polite">
+    <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <p class="aviso error" th:if="${error}" th:text="${error}"></p>
+</section>
 </body>
 </html>

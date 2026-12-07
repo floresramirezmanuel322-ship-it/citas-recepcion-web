@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Citas atendidas por recepcionista')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <style>
+        .titulo { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #E2E8F0; flex-wrap: wrap; }
+        .titulo h1 { margin: 0 auto 0 0; padding: 0; border: 0; }
+        .barra { height: 14px; background: #c2410c; border-radius: 4px; min-width: 2px; }
+        .sql { background: #182233; color: #e5e7eb; padding: 14px; border-radius: 8px; white-space: pre-wrap; }
+    </style>
+
+    <div class="titulo">
+        <h1>Citas atendidas por recepcionista</h1>
+        <a th:href="@{/citas}">Volver</a>
+    </div>
+
+    <section th:replace="~{fragmentos :: mensajes}"></section>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Nombre</th>
+            <th>Atenciones</th>
+            <th style="width:40%">Proporción</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="f : ${filas}">
+            <td th:text="${f.nombre()}">Recepcionista</td>
+            <td th:text="${f.cantidad()}">0</td>
+            <td>
+                <div class="barra" th:style="'width:' + ${f.cantidad() * 100 / maximo} + '%'"></div>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(filas)}">
+            <td colspan="3">No hay atenciones registradas por recepcionista.</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2>Consulta SQL nativa</h2>
+    <pre class="sql">SELECT CONCAT(r.nombres, ' ', r.apellidos), COUNT(*) FROM citas c JOIN recepcionistas r ON r.id = c.recepcionista_id GROUP BY r.id, r.nombres, r.apellidos ORDER BY 2 DESC</pre>
+</main>
+</body>
+</html>
