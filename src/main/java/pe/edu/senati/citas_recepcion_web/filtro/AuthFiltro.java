@@ -16,8 +16,8 @@ import pe.edu.senati.citas_recepcion_web.comun.Json;
 import pe.edu.senati.citas_recepcion_web.comun.Sesion;
 import pe.edu.senati.citas_recepcion_web.modelo.UsuarioSesion;
 
-/** Filtro: sin sesión corta /api/* con 401 y redirige /web/* a /web/login; con otro rol responde 403. */
-@WebFilter({"/api/*", "/web/*"})
+/** Filtro: sin sesión corta /api/* con 401 y redirige páginas a /web/login; con otro rol responde 403. */
+@WebFilter({"/api/*", "/web/*", "/recepcionistas/*"})
 public class AuthFiltro implements Filter {
 
 	/** Roles que pueden usar esta API y sus páginas web. */
@@ -41,7 +41,8 @@ public class AuthFiltro implements Filter {
 			return;
 		}
 
-		boolean esWeb = ruta.equals("/web") || ruta.startsWith("/web/");
+		boolean esWeb = ruta.equals("/web") || ruta.startsWith("/web/")
+			|| ruta.equals("/recepcionistas") || ruta.startsWith("/recepcionistas/");
 		HttpSession sesion = req.getSession(false);
 		if (sesion == null || sesion.getAttribute(Sesion.USUARIO) == null) {
 			if (esWeb) {
@@ -79,6 +80,7 @@ public class AuthFiltro implements Filter {
 	private boolean esPublica(HttpServletRequest req, String ruta) {
 		String metodo = req.getMethod();
 		return (metodo.equals("POST") && ruta.equals("/api/auth/login"))
+			|| (metodo.equals("GET") && ruta.equals("/login"))
 			|| ruta.equals("/web/login")
 			|| ruta.equals("/web/salir")
 			|| (metodo.equals("GET") && ruta.startsWith("/api/clientes"))
