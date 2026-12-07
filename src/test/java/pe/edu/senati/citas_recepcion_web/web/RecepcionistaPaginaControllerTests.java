@@ -43,6 +43,17 @@ class RecepcionistaPaginaControllerTests {
 	}
 
 	@Test
+	void listadoMuestraAccionesVerYEditar() throws Exception {
+		mvc.perform(get("/recepcionistas").session(sesionRecepcionista()))
+			.andExpect(status().isOk())
+			.andExpect(view().name("recepcionistas/lista"))
+			.andExpect(content().string(containsString("Ver")))
+			.andExpect(content().string(containsString("/recepcionistas/1")))
+			.andExpect(content().string(containsString("Editar")))
+			.andExpect(content().string(containsString("/web/recepcionistas/editar?id=1")));
+	}
+
+	@Test
 	void listadoExigeSesionYLoginTieneAliasRaiz() throws Exception {
 		mvc.perform(get("/recepcionistas"))
 			.andExpect(status().isFound())
