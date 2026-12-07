@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Hibernate')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <h1>Estadísticas de Hibernate</h1>
+    <section th:replace="~{fragmentos :: mensajes}"></section>
+
+    <h2>Estadísticas actuales</h2>
+    <table>
+        <thead><tr><th>Contador</th><th>Valor</th><th>Qué significa</th></tr></thead>
+        <tbody>
+        <tr th:each="f : ${filas}">
+            <td th:text="${f.texto()}">Contador</td>
+            <td th:text="${f.valor()}">0</td>
+            <td th:text="${f.significado()}">Descripción</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <form method="post" th:action="@{/hibernate/reiniciar}">
+        <button type="submit">Reiniciar contadores</button>
+    </form>
+
+    <h2>Caché de segundo nivel</h2>
+    <ol>
+        <li>Reinicia los contadores.</li>
+        <li>Abre el <a th:href="@{/web/clientes(id=1)}">detalle del cliente 1</a>.</li>
+        <li>Recarga la página del cliente para observar las lecturas de caché.</li>
+        <li>Vuelve a esta página y revisa los aciertos.</li>
+    </ol>
+
+    <h2>Caché de primer nivel</h2>
+    <p>En una misma sesión de Hibernate, buscar el cliente 1 dos veces devuelve el mismo objeto sin repetir la consulta.</p>
+    <table>
+        <thead><tr><th>Comprobación</th><th>Resultado</th></tr></thead>
+        <tbody>
+        <tr>
+            <th>¿Es el mismo objeto?</th>
+            <td th:classappend="${primer['mismoObjeto']} ? 'ok' : 'error'"
+                th:text="${primer['mismoObjeto']} ? 'Sí' : 'No'">Sí</td>
+        </tr>
+        <tr><th>Consultas SQL realizadas por la prueba</th><td th:text="${primer['consultasSql']}">1</td></tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

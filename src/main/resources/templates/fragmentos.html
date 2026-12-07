@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="cabeza(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${titulo} · citas-recepcion-web|">citas-recepcion-web</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<nav th:fragment="menu" aria-label="Menú principal">
+    <a th:href="@{/web/clientes}">Clientes</a>
+    <a th:href="@{/web/recepcionistas}">Recepcionistas</a>
+    <a th:href="@{/web/comprobantes}">Comprobantes</a>
+    <a th:href="@{/web/citas}">Citas</a>
+    <a th:href="@{/hibernate}">Hibernate</a>
+    <span class="usuario" th:if="${session.usuario != null}" th:text="${session.usuario.email}">usuario</span>
+    <form th:if="${session.usuario != null}" method="get" th:action="@{/web/salir}">
+        <button type="submit" class="enlace-menu">Salir</button>
+    </form>
+</nav>
+<section th:fragment="mensajes" aria-live="polite">
+    <p class="aviso ok" th:if="${mensaje}" th:text="${mensaje}"></p>
+    <p class="aviso error" th:if="${error}" th:text="${error}"></p>
+</section>
+</body>
+</html>
