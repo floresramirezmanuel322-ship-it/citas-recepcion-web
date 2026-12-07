@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: cabeza('Resumen de comprobantes')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main>
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+    <div class="titulo">
+        <h1>Resumen de comprobantes</h1>
+        <a th:href="@{/comprobantes}">Volver</a>
+    </div>
+    <p>Mira la consola: <b>un solo</b> select con <code>left join</code> y <code>count</code>, aunque haya muchos registros.</p>
+    <table>
+        <thead><tr><th>Comprobante</th><th>Pagos</th></tr></thead>
+        <tbody>
+        <!-- th:classappend resalta los que no tienen ninguno -->
+        <tr th:each="f : ${filas}" th:classappend="${f.cantidad() == 0} ? 'vacio'">
+            <td><a th:href="@{/comprobantes/{id}(id=${f.id()})}" th:text="${f.nombre()}">Nombre</a></td>
+            <td th:text="${f.cantidad()}">0</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(filas)}"><td colspan="2">No hay registros.</td></tr>
+        </tbody>
+        <tfoot><tr><th>Total</th><th th:text="${total}">0</th></tr></tfoot>
+    </table>
+    <style>.vacio td { color: #9ca3af; }</style>
+</main>
+</body>
+</html>
