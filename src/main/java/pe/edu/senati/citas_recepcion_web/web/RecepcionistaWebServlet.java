@@ -72,6 +72,7 @@ public class RecepcionistaWebServlet extends HttpServlet {
 				.append("</td><td>").append(Html.esc(r.getNombres())).append("</td><td>").append(Html.esc(r.getApellidos()))
 				.append("</td><td>").append(Html.esc(r.getDni())).append("</td><td>").append(Html.esc(r.getTelefono()))
 				.append("</td><td>").append(Html.esc(mostrarTurno(r.getTurno()))).append("</td><td><a class=\"boton\" href=\"")
+				.append(Html.esc(contexto + "/recepcionistas/" + r.getId())).append("\">VER</a> <a class=\"boton\" href=\"")
 				.append(Html.esc(contexto + "/web/recepcionistas/editar?id=" + r.getId())).append("\">EDITAR</a></td></tr>");
 		}
 		html.append("</tbody></table>");

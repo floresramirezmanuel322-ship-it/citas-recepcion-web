@@ -36,7 +36,7 @@ public class InicioWebServlet extends HttpServlet {
 
 		html.append("<h2>Módulo Recepción</h2><p>")
 			.append(enlace(contexto, "/web/clientes", "Clientes")).append(" ")
-			.append(enlace(contexto, "/web/recepcionistas", "Recepcionistas")).append(" ")
+			.append(enlace(contexto, "/recepcionistas", "Recepcionistas")).append(" ")
 			.append(enlace(contexto, "/web/comprobantes", "Comprobantes")).append(" ")
 			.append(enlace(contexto, "/web/citas", "Citas"))
 			.append("</p>");

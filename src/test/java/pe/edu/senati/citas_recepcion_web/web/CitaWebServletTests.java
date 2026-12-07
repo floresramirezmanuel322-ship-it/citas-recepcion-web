@@ -99,7 +99,7 @@ class CitaWebServletTests {
 		assertThat(inicio.statusCode()).isEqualTo(200);
 		assertThat(inicio.body())
 			.contains("rosa.medina@terapias.pe", "RECEPCIONISTA")
-			.contains("/web/clientes", "/web/recepcionistas", "/web/comprobantes", "/web/citas")
+			.contains("/web/clientes", "/recepcionistas", "/web/comprobantes", "/web/citas")
 			.contains("Hora de arranque", "Sesiones activas");
 
 		// /web/citas lista las citas de hoy con botón Iniciar para RESERVADA
