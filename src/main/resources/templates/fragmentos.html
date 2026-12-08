@@ -11,7 +11,7 @@
     <a th:href="@{/web/clientes}">Clientes</a>
     <a th:href="@{/web/recepcionistas}">Recepcionistas</a>
     <a th:href="@{/web/comprobantes}">Comprobantes</a>
-    <a th:href="@{/web/citas}">Citas</a>
+    <a th:href="@{/citas}">Citas</a>
     <a th:href="@{/hibernate}">Hibernate</a>
     <span class="usuario" th:if="${session.usuario != null}" th:text="${session.usuario.email}">usuario</span>
     <form th:if="${session.usuario != null}" method="get" th:action="@{/web/salir}">
