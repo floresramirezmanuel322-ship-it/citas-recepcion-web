@@ -14,7 +14,7 @@ public final class Html {
 		{"/web/clientes", "Clientes"},
 		{"/recepcionistas", "Recepcionistas"},
 		{"/web/comprobantes", "Comprobantes"},
-		{"/web/citas", "Citas"}
+		{"/citas", "Citas"}
 	};
 
 	private static final String ESTILOS = """
